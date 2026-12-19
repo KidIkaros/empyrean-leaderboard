@@ -38,21 +38,38 @@ def best_per_key(reports):
     return rows
 
 
+def tier_of(report):
+    """the leaderboard tier is the HARDWARE CLASS, not just the arch: empyrean
+    serves many RDNA generations, but a 9060 XT and a 9070 are different leagues —
+    memory bandwidth, compute and VRAM differ, so their numbers never compete.
+    environment.gpu_model names the class; gpu_arch stays the measurement key."""
+    env = report.get("environment") or {}
+    gpu = (env.get("gpu_model") or "").strip()
+    return gpu or report["key"]["gpu_arch"]
+
+
 def render(rows):
-    lines = [
-        "| gpu arch | model | best decode tok/s | ttft | ctx / kv | vram | reports | status |",
-        "|---|---|---|---|---|---|---|---|",
-    ]
+    tiers = {}
     for arch, model, best, count, verified in rows:
-        m = best["metrics"]
-        dec = m["decode_tok_s"]["median"]
-        ttft = f'{m["ttft_ms"]["median"]/1000:.1f}s' if m.get("ttft_ms") else "—"
-        cfg = best["config"]
-        vram = f'{m["vram_peak_gib"]:.1f} GiB' if m.get("vram_peak_gib") else "—"
-        lines.append(
-            f"| {arch} | {model} | **{dec:.1f}** | {ttft} | {cfg['ctx']//1024}k / {cfg['kv_dtype']} | {vram} | {count} | {verified} |"
-        )
-    return "\n".join(lines)
+        tiers.setdefault(tier_of(best), []).append((arch, model, best, count, verified))
+    out = []
+    for tier in sorted(tiers):
+        out.append(f"### {tier}")
+        out.append("")
+        out.append("| gpu arch | model | best decode tok/s | ttft | ctx / kv | vram | reports | status |")
+        out.append("|---|---|---|---|---|---|---|---|")
+        tier_rows = sorted(tiers[tier], key=lambda r: (r[1], -r[2]["metrics"]["decode_tok_s"]["median"]))
+        for arch, model, best, count, verified in tier_rows:
+            m = best["metrics"]
+            dec = m["decode_tok_s"]["median"]
+            ttft = f'{m["ttft_ms"]["median"]/1000:.1f}s' if m.get("ttft_ms") else "—"
+            cfg = best["config"]
+            vram = f'{m["vram_peak_gib"]:.1f} GiB' if m.get("vram_peak_gib") else "—"
+            out.append(
+                f"| {arch} | {model} | **{dec:.1f}** | {ttft} | {cfg['ctx']//1024}k / {cfg['kv_dtype']} | {vram} | {count} | {verified} |"
+            )
+        out.append("")
+    return "\n".join(out).rstrip()
 
 
 def main():

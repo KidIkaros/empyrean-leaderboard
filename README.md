@@ -1,7 +1,7 @@
 # empyrean-leaderboard
 
 Community measurement reports for [empyrean](https://github.com/KidIkaros/empyrean) —
-what configuration actually ran best for each GPU architecture × model, backed by
+what configuration actually ran best for each hardware tier × model, backed by
 real measured numbers rather than folklore.
 
 ## How it works
@@ -17,9 +17,19 @@ against real workloads. Hand-written reports are accepted but held to the same
 schema — including the privacy scan, which rejects anything carrying paths,
 usernames, hostnames, or network addresses.
 
+**Tiers are hardware classes, and numbers never compete across them.** Empyrean
+serves many RDNA generations, but a board is per hardware tier: an RX 9060 XT
+and a 9070 are different leagues — memory bandwidth, compute, and VRAM differ,
+so their tok/s figures are not a contest. Your results land in *your* card's
+tier and improve that board; a card the project has never measured simply opens
+a new one. The measurement key stays `gpu_arch × model` (the engine-facing
+truth), while the board groups by the card class named in each report.
+
 ## The board
 
 <!-- leaderboard:begin -->
+### AMD Radeon RX 9060 XT
+
 | gpu arch | model | best decode tok/s | ttft | ctx / kv | vram | reports | status |
 |---|---|---|---|---|---|---|---|
 | gfx1200 | gemma4-e4b-w4a8 | **64.6** | 5.4s | 64k / i8 | 5.3 GiB | 1 | unverified |
@@ -31,8 +41,9 @@ usernames, hostnames, or network addresses.
 
 ## Contributing
 
-When your measurement beats the board for your architecture — or lands a key the
-board has never seen — empyrean-tui offers to contribute the report: you review the
+When your measurement beats the board for your hardware tier — or lands a key the
+board has never seen, or opens a tier no one has measured — empyrean-tui offers to
+contribute the report: you review the
 exact JSON first, then one keystroke opens a GitHub issue carrying it, and a
 maintainer transcribes it into `reports/`. Manual contributions are welcome too:
 add a `reports/<id>.json` following `schema/v1.schema.json` and run
