@@ -1,0 +1,57 @@
+{
+  "schema": "empyrean-leaderboard/v1",
+  "id": "8c2ec2f41f8f4d05",
+  "key": {
+    "gpu_arch": "gfx1200",
+    "model": "qwen4-35b-a3b-iq6r-df2"
+  },
+  "config": {
+    "ctx": 65536,
+    "kv_dtype": "i8",
+    "speculative": null,
+    "extras": {}
+  },
+  "metrics": {
+    "decode_tok_s": {
+      "median": 48.1,
+      "samples": [
+        33.6,
+        45.9,
+        48.1,
+        51.9,
+        57.4
+      ]
+    },
+    "correctness": {
+      "gate": "pass",
+      "detail": "omh-quality score 3/3 \u2014 real agentic workload, not synthetic"
+    },
+    "vram_peak_gib": 14.49,
+    "load_s": 98.24,
+    "ttft_ms": {
+      "median": 96510.0,
+      "samples": [
+        96510.0
+      ]
+    }
+  },
+  "environment": {
+    "gpu_model": "AMD Radeon RX 9060 XT",
+    "vram_total_gib": 15.92,
+    "driver": "amdgpu",
+    "rocm_version": "docker-bundled",
+    "cpu": "Intel Core i5-14400F",
+    "ram_gib": 31,
+    "engine": "empyrean engine (fork/rx9060xt-opt)",
+    "harness": "radiance-bench omh-quality \u2014 29k-token agentic prompts, 20 tools, high reasoning"
+  },
+  "methodology": {
+    "warmup_runs": 0,
+    "notes": "decode samples are position-dependent measurements across the sequence; ttft is a cold 29k-token prefill."
+  },
+  "attribution": {
+    "handle": "KidIkaros",
+    "submitted_at": "2026-12-14",
+    "confirmations": 0
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "empyrean-leaderboard report v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "key",
+    "config",
+    "metrics",
+    "environment",
+    "attribution"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "empyrean-leaderboard/v1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$",
+      "description": "first 16 hex of sha256 over the canonical key+config+submitter tuple"
+    },
+    "key": {
+      "type": "object",
+      "required": [
+        "gpu_arch",
+        "model"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "gpu_arch": {
+          "type": "string",
+          "pattern": "^gfx[0-9a-z]+$"
+        },
+        "model": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$",
+          "description": "container identity minus extension \u2014 quantization is part of what a config means"
+        }
+      }
+    },
+    "config": {
+      "type": "object",
+      "required": [
+        "ctx",
+        "kv_dtype"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ctx": {
+          "type": "integer",
+          "minimum": 512
+        },
+        "kv_dtype": {
+          "enum": [
+            "bf16",
+            "f16",
+            "i8",
+            "i6r",
+            "i4r",
+            "i3r"
+          ]
+        },
+        "speculative": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "draft": {
+              "type": "string"
+            },
+            "tokens": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "extras": {
+          "type": "object",
+          "description": "engine-specific keys \u2014 string values only, never paths",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "required": [
+        "decode_tok_s",
+        "correctness"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "decode_tok_s": {
+          "$ref": "#/definitions/series"
+        },
+        "prefill_tok_s": {
+          "$ref": "#/definitions/series"
+        },
+        "ttft_ms": {
+          "$ref": "#/definitions/series"
+        },
+        "vram_peak_gib": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "load_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "correctness": {
+          "type": "object",
+          "required": [
+            "gate"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "gate": {
+              "enum": [
+                "pass",
+                "fail"
+              ]
+            },
+            "detail": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "required": [
+        "gpu_model",
+        "engine"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "gpu_model": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "vram_total_gib": {
+          "type": "number"
+        },
+        "rocm_version": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "driver": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "cpu": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "ram_gib": {
+          "type": "number"
+        },
+        "engine": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "harness": {
+          "type": "string",
+          "maxLength": 80
+        }
+      }
+    },
+    "methodology": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "warmup_runs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        }
+      }
+    },
+    "attribution": {
+      "type": "object",
+      "required": [
+        "handle",
+        "submitted_at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "handle": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "submitted_at": {
+          "type": "string",
+          "format": "date"
+        },
+        "confirmations": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "independent same-arch reproductions \u2014 maintainer-incremented"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "series": {
+      "type": "object",
+      "required": [
+        "median",
+        "samples"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "median": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "samples": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        },
+        "at_positions": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "sequence positions the samples were measured at, when known \u2014 decode speed declines with context depth, so position-blind comparisons are apples-to-oranges"
+        }
+      }
+    }
+  }
+}
