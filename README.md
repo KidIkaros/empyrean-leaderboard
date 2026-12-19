@@ -24,6 +24,7 @@ usernames, hostnames, or network addresses.
 |---|---|---|---|---|---|---|---|
 | gfx1200 | gemma4-e4b-w4a8 | **64.6** | 5.4s | 64k / i8 | 5.3 GiB | 1 | unverified |
 | gfx1200 | qwen3.8-27b-iq3r-s-v4 | **80.4** | 20.5s | 64k / i4r | 13.5 GiB | 2 | unverified |
+| gfx1200 | qwen4-35b-a3b-disciplined-i4r | **155.8** | 0.5s | 64k / i8 | 10.9 GiB | 1 | unverified |
 | gfx1200 | qwen4-35b-a3b-iq6r-df2 | **48.1** | 96.5s | 64k / i8 | 14.5 GiB | 1 | unverified |
 | gfx1200 | qwen4-35b-a3b-iq6r-mtp-ple8 | **49.8** | 109.8s | 64k / i8 | 14.0 GiB | 1 | unverified |
 <!-- leaderboard:end -->

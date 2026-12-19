@@ -1,0 +1,65 @@
+{
+  "schema": "empyrean-leaderboard/v1",
+  "id": "4d0621fcb9cfb578",
+  "key": {
+    "gpu_arch": "gfx1200",
+    "model": "qwen4-35b-a3b-disciplined-i4r"
+  },
+  "config": {
+    "ctx": 65536,
+    "kv_dtype": "i8",
+    "speculative": {
+      "draft": "mtp",
+      "tokens": 3
+    },
+    "extras": {
+      "placement": "expert_tiered, host-pool 9216 MiB, expert-pin-top 0.34, ngram disk-tier",
+      "conversion_recipe": "disciplined-gguf-mtp.recipe in empyrean engine/data/recipes (GGUF-source RTN re-encode; no calibration possible without a bf16 checkpoint)",
+      "checkpoint": "Qwen4-35B-A3B-Disciplined-GSQ-RCO-IQ3_XXS-Q8 (gguf shards), blk.40/nextn MTP head merged in HF spellings"
+    }
+  },
+  "metrics": {
+    "decode_tok_s": {
+      "median": 155.8,
+      "samples": [
+        146.2,
+        155.5,
+        155.8,
+        155.8,
+        155.8,
+        156.8
+      ]
+    },
+    "ttft_ms": {
+      "median": 540.0,
+      "samples": [
+        540.0
+      ]
+    },
+    "vram_peak_gib": 10.91,
+    "load_s": 67.7,
+    "correctness": {
+      "gate": "pass",
+      "detail": "roster probe 3/3 coding pass, correct tool use, exact compliance; drafted greedy output byte-identical to undrafted control; no degeneration in 800-token runs"
+    }
+  },
+  "environment": {
+    "gpu_model": "AMD Radeon RX 9060 XT",
+    "vram_total_gib": 15.92,
+    "driver": "amdgpu",
+    "rocm_version": "docker-bundled",
+    "cpu": "Intel Core i5-14400F",
+    "ram_gib": 31,
+    "engine": "empyrean engine (366d73d1)",
+    "harness": "greedy wall-clock series through the live fleet API, 800-token code runs"
+  },
+  "methodology": {
+    "warmup_runs": 1,
+    "notes": "six samples after one discarded warmup, median, expert pool warm (cold-pool first runs read ~76 tok/s \u2014 warm-up, not steady state). ttft is warm small-prompt; load_s is cold from USB SSD \u2014 NVMe loads in ~16 s. Temp-0 code workload: MTP acceptance 75-85% here, ~28% on creative work netting ~1.1x. Undrafted same-container control: 71.5 tok/s \u2014 drafting is the ~2.2x."
+  },
+  "attribution": {
+    "handle": "KidIkaros",
+    "submitted_at": "2026-12-19",
+    "confirmations": 0
+  }
+}
