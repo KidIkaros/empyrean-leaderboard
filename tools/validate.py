@@ -19,12 +19,13 @@ ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = json.loads((ROOT / "schema" / "v1.schema.json").read_text())
 
 # privacy patterns — any match anywhere in the report is a hard reject
+# most-specific first, first match wins per string — mirrors tui/src/leaderboard.ts
 PRIVACY_PATTERNS = [
+    (re.compile(r"100\.\d{1,3}\.\d{1,3}\.\d{1,3}"), "tailnet address"),
     (re.compile(r"/home/[^\s\"']+"), "absolute home path"),
     (re.compile(r"/Users/[^\s\"']+"), "macos home path"),
     (re.compile(r"/media/[^\s\"']+|/mnt/[^\s\"']+"), "mount path"),
     (re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b"), "IP address literal"),
-    (re.compile(r"100\.\d{1,3}\.\d{1,3}\.\d{1,3}"), "tailnet address"),
     (re.compile(r"[a-zA-Z]:\\\\"), "windows path"),
 ]
 
@@ -70,6 +71,7 @@ def privacy_errors(report):
         for pattern, what in PRIVACY_PATTERNS:
             if pattern.search(s):
                 errs.append(f"PRIVACY: {what} at {path}: {s[:60]!r}")
+                break
     return errs
 
 def validate_file(path):
