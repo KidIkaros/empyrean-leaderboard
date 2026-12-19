@@ -30,10 +30,21 @@ usernames, hostnames, or network addresses.
 
 ## Contributing
 
-When your autotune beats the board for your architecture, empyrean-tui offers to
-contribute the report — review the generated JSON, then one keystroke opens the PR.
-Manual contributions are welcome too: add a `reports/<id>.json` following
-`schema/v1.schema.json` and run `python3 tools/validate.py` before opening the PR.
+When your measurement beats the board for your architecture — or lands a key the
+board has never seen — empyrean-tui offers to contribute the report: you review the
+exact JSON first, then one keystroke opens a GitHub issue carrying it, and a
+maintainer transcribes it into `reports/`. Manual contributions are welcome too:
+add a `reports/<id>.json` following `schema/v1.schema.json` and run
+`python3 tools/validate.py` before opening the PR.
+
+### On comparing numbers
+
+Decode tok/s is position-dependent and methodology-sensitive. Reports declare their
+harness and their measurement positions (when the series carries them); the wizard's
+ceremony measurement is a fixed-prompt greedy wall-clock series through the live
+serving API — server overhead included, because that is the user's lived experience.
+Cross-methodology comparisons are indicative, not exact; same-harness reproductions
+are what promote an entry to verified.
 
 ### What a report may never contain
 
